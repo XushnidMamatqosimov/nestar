@@ -3,19 +3,19 @@ import { MemberAuthType, MemberStatus, MemberType } from "../libs/enums/member.e
 
 const MemberSchema = new Schema({
 	memberType: {
-		types: String,
+		type: String,
 		enum: MemberType,
 		default: MemberType.USER,
 	},
 
 	memberStatus: {
-		types: String,
+		type: String,
 		enum: MemberStatus,
 		default: MemberStatus.ACTIVE,
 	},
 
 	memberAuthType: {
-		types: String,
+		type: String,
 		enum: MemberAuthType,
 		default: MemberAuthType.PHONE,
 	},
