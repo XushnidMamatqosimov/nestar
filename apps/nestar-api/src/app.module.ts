@@ -10,7 +10,7 @@ import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot(), // have to search
     GraphQLModule.forRoot({
       driver: ApolloDriver,
       playground: true,
