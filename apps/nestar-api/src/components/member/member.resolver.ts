@@ -10,7 +10,6 @@ export class MemberResolver {
   constructor(private readonly memberService: MemberService) { }
 
   @Mutation(() => Member)
-  @UsePipes(ValidationPipe)
   public async signUp(@Args("input") input: MemberInput): Promise<Member> {
     try {
       console.log("Mutation: signUp");
@@ -23,7 +22,6 @@ export class MemberResolver {
   }
 
   @Mutation(() => Member)
-  @UsePipes(ValidationPipe)
   public async login(@Args("input") input: LoginInput): Promise<Member> {
     try {
       console.log("Mutation: login");
