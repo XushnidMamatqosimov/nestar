@@ -11,25 +11,12 @@ export class MemberResolver {
 
   @Mutation(() => Member)
   public async signUp(@Args("input") input: MemberInput): Promise<Member> {
-    try {
-      console.log("Mutation: signUp");
-      console.log("Input: ", input);
-      return this.memberService.signUp(input);
-    } catch (err) {
-      console.log("Error: SingUp: ", err);
-      throw new InternalServerErrorException(err);
-    }
+    return this.memberService.signUp(input);
   }
 
   @Mutation(() => Member)
   public async login(@Args("input") input: LoginInput): Promise<Member> {
-    try {
-      console.log("Mutation: login");
-      return this.memberService.login(input);
-    } catch (err) {
-      console.log("Error: Login: ", err);
-      throw new InternalServerErrorException(err);
-    }
+   return this.memberService.login(input);
   }
 
   @Mutation(() => String)
