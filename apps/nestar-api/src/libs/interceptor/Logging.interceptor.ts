@@ -1,5 +1,6 @@
 
 import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Logger } from '@nestjs/common';
+import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -7,19 +8,34 @@ import { tap } from 'rxjs/operators';
 export class LoggingInterceptor implements NestInterceptor {
   private readonly logger: Logger = new Logger();
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+  public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const recordTime = Date.now();
-    const type = context.getType();
-    this.logger.log( `Type ${type}`, "REQUEST");
+    const requestType = context.getType<GqlContextType>();
 
-    return next.handle()
-      .pipe(
-        tap(() => {
+
+    if (requestType === "http") {
+      // Develop if needed
+    } else if (requestType === "graphql") {
+      /** (1) Print Request*/
+      const gqlContext = GqlExecutionContext.create(context);
+      console.log("gqlContext => ", gqlContext.getContext().req.body);
+      this.logger.log(`${this.stringify(gqlContext.getContext().req.body)}`, "REQUEST");
+
+      /** (2) Errors hamdling via GraphQL*/
+
+      /** (3) No Errors, giving Response below*/
+      return next.handle().pipe(
+        tap((context) => {
           console.log(`After... ${Date.now() - recordTime}ms`);
           const responseTime = Date.now() - recordTime;
-          this.logger.log(`${responseTime}ms`, "RESPONSE");
+          this.logger.log(`$${this.stringify(context)}-{responseTime}ms \n\n`, "RESPONSE");
 
         }),
       );
+    }
+  }
+
+  private stringify(context: ExecutionContext): string {
+    return JSON.stringify(context).slice(0, 75);
   }
 }
