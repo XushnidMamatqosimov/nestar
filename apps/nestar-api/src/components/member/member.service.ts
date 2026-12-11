@@ -59,4 +59,13 @@ export class MemberService {
     return 'GetMember successful';
   }
 
+
+  public async updateMemberByAdmin(): Promise<string> {
+    return 'UpdateMemberByAdmin successful';
+  }
+
+  public async getAllMembersByAdmin(): Promise<string> {
+    return 'GetMembersByAdmi successfully executed';
+  }
+
 }

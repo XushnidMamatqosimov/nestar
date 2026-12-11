@@ -19,6 +19,7 @@ export class MemberResolver {
    return this.memberService.login(input);
   }
 
+  
   @Mutation(() => String)
   public async updateMember(): Promise<string> {
     console.log("Mutation: UpdateMember");
@@ -29,5 +30,17 @@ export class MemberResolver {
   public async getMember(): Promise<string> {
     console.log("Mutation: getMember");
     return this.memberService.getMember();
+  }
+
+  /* Admin */
+
+  @Query(()=> String)
+  public async getAllMembersByAdmin(): Promise<string>{
+    return this.memberService.getAllMembersByAdmin();
+  }
+
+  @Mutation(()=> String)
+  public async updateMemberByAdmin(): Promise<string>{
+    return this.memberService.updateMemberByAdmin();
   }
 }
