@@ -61,6 +61,8 @@ export class MemberResolver {
     return this.memberService.getAllMembersByAdmin();
   }
 
+  @Roles(MemberType.ADMIN)
+  @UseGuards(RolesGuard)
   @Mutation(()=> String)
   public async updateMemberByAdmin(): Promise<string>{
     return this.memberService.updateMemberByAdmin();
