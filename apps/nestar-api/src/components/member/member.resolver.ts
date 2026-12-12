@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service';
 import { UseGuards } from '@nestjs/common';
-import { AgentsInquiry, LoginInput, MemberInput } from '../../libs/dto/member/memberInput.dto';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/memberInput.dto';
 import { Member, Members } from '../../libs/dto/member/member';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
@@ -20,7 +20,7 @@ export class MemberResolver {
 
   @Mutation(() => Member)
   public async signUp(@Args("input") input: MemberInput): Promise<Member> {
-    return this.memberService.signUp(input);
+    return  await this.memberService.signUp(input);
   }
 
   @Mutation(() => Member)
@@ -32,7 +32,7 @@ export class MemberResolver {
   @Query(() => String)
   public async checkAuth(@AuthMember("memberNick") memberNick: string): Promise<string> {
     console.log("MemberNick: ", memberNick);
-    return `Hi  ${memberNick}`;
+    return await `Hi  ${memberNick}`;
   }
 
   @UseGuards(WithoutGuard)
@@ -43,14 +43,14 @@ export class MemberResolver {
   ): Promise<Member> {
     console.log("Mutation: getMember");
     const targetId = shapeIntoMongoObjectId(input);
-    return this.memberService.getMember(memberId, targetId);
+    return  await this.memberService.getMember(memberId, targetId);
   }
 
   @Roles(MemberType.USER, MemberType.AGENT)
   @UseGuards(RolesGuard)
   @Query(() => String)
   public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
-    return `Hi ${authMember.memberNick}, you are ${authMember.memberType}, (memberId${authMember._id})`;
+    return  await `Hi ${authMember.memberNick}, you are ${authMember.memberType}, (memberId${authMember._id})`;
   }
 
   @UseGuards(AuthGuard)
@@ -61,31 +61,30 @@ export class MemberResolver {
   ): Promise<Member> {
     console.log("BuUpdateMemberdan: ", memberId);
     console.log("Memberid: ", memberId);
-    return this.memberService.updateMember(memberId, input);
+    return await this.memberService.updateMember(memberId, input);
   }
 
   @UseGuards(WithoutGuard)
   @Query(()=> Members)
   public async getAgents(@Args("input") input: AgentsInquiry, @AuthMember("_id") memberId: ObjectId):Promise<Members>{
     console.log("Query: getAgents");
-    return this.memberService.getAgents(memberId, input);
+    return await this.memberService.getAgents(memberId, input);
 
   }
 
   /* Admin */
   @Roles(MemberType.ADMIN)
   @UseGuards(RolesGuard)
-  @Query(() => String)
-  public async getAllMembersByAdmin(@AuthMember() authMember: Member): Promise<string> {
-    console.log("AuthMember.Type", authMember.memberType)
-    return this.memberService.getAllMembersByAdmin();
+  @Query(() => Members)
+  public async getAllMembersByAdmin(@Args("input") input: MembersInquiry): Promise<Members> {
+    return await this.memberService.getAllMembersByAdmin(input);
   }
 
 
   @Roles(MemberType.ADMIN)
   @UseGuards(RolesGuard)
-  @Mutation(() => String)
-  public async updateMemberByAdmin(): Promise<string> {
-    return this.memberService.updateMemberByAdmin();
+  @Mutation(() => Member)
+  public async updateMemberByAdmin(@Args("input") input: MemberUpdate): Promise<Member> {
+    return await this.memberService.updateMemberByAdmin(input);
   }
 }
