@@ -1,18 +1,22 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Member } from '../../libs/dto/member';
-import { LoginInput, MemberInput } from '../../libs/dto/memberInput.dto';
+import { Member } from '../../libs/dto/member/member';
+import { LoginInput, MemberInput } from '../../libs/dto/member/memberInput.dto';
 import { MemberStatus } from '../../libs/enums/member.enum';
 import { Message } from '../../libs/enums/common.enum';
 import { AuthService } from '../auth/auth.service';
-import { MemberUpdate } from '../../libs/dto/member..update';
+import { MemberUpdate } from '../../libs/dto/member/member..update';
 import { T } from '../../libs/types/common';
+import { ViewService } from '../view/view.service';
+import { ViewGroup } from '../../libs/enums/view.enum';
 
 @Injectable()
 export class MemberService {
   constructor(@InjectModel("Member") private readonly memberModel: Model<Member>,
-    private authService: AuthService
+    private authService: AuthService,
+    private viewService: ViewService,
+
   ) { }
 
   public async signUp(input: MemberInput): Promise<Member> {
@@ -66,7 +70,7 @@ export class MemberService {
     return result;
   }
 
-  public async getMember(targetId: ObjectId): Promise<Member> {
+  public async getMember(memberId: ObjectId, targetId: ObjectId): Promise<Member> {
     const search : T ={
       _id: targetId,
       memberStatus: {
@@ -76,6 +80,13 @@ export class MemberService {
     const targetMember = await  this.memberModel.findOne(search).exec();
     if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
     return targetMember;
+  }
+
+  async if(memberId){
+   const viewInput = { memberId: memberId, viewRefId: targetId, viewGroup: ViewGroup.MEMBER}
+   const newView = await this.viewService.recordView(viewInput);
+    // record view
+    // increase memberView
   }
 
 

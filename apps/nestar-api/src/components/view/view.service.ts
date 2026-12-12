@@ -1,0 +1,22 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { View } from '../../libs/dto/view/view';
+import { ViewInput } from '../../libs/dto/view/view.input';
+import { T } from '../../libs/types/common';
+
+@Injectable()
+export class ViewService {
+    constructor(@InjectModel("View") private readonly viewModel: Model<View>){}
+
+    public async recordView(input: ViewInput): Promise<View |  null>{
+        return null;
+    }
+
+    private async checkViewExistence(input: ViewInput): Promise<View>{
+        const {memberId, viewRefId} = input;
+        const search: T = {memberId: memberId, viewRefId}
+        return await this.viewModel.findOne(search).exec();
+
+    }
+}

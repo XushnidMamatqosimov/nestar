@@ -1,6 +1,6 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 import { ObjectId } from "mongoose";
-import { MemberAuthType, MemberType } from "../enums/member.enum";
+import { MemberAuthType, MemberType } from "../../enums/member.enum";
 
 @ObjectType()
 export class Member {
