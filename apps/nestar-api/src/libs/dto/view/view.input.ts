@@ -11,7 +11,7 @@ export class ViewInput{
 
     @IsNotEmpty()
     @Field(()=> String)
-    verifyRefId: ObjectId;
+    viewRefId: ObjectId;
 
      @IsNotEmpty()
     @Field(()=> String)

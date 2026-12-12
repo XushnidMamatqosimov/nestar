@@ -64,29 +64,35 @@ export class MemberService {
         input,
         { new: true }
       ).exec();
-    if(!result) throw new InternalServerErrorException(Message.UPLOAD_FAILED);
+    if (!result) throw new InternalServerErrorException(Message.UPLOAD_FAILED);
 
     result.accessToken = await this.authService.createToken(result);
     return result;
   }
 
   public async getMember(memberId: ObjectId, targetId: ObjectId): Promise<Member> {
-    const search : T ={
+    const search: T = {
       _id: targetId,
       memberStatus: {
         $in: [MemberStatus.ACTIVE, MemberStatus.BLOCK],
       },
     };
-    const targetMember = await  this.memberModel.findOne(search).exec();
+    const targetMember = await this.memberModel.findOne(search).lean().exec();
     if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-    return targetMember;
-  }
 
-  async if(memberId){
-   const viewInput = { memberId: memberId, viewRefId: targetId, viewGroup: ViewGroup.MEMBER}
-   const newView = await this.viewService.recordView(viewInput);
-    // record view
-    // increase memberView
+
+    if (memberId) {
+      // record view
+      const viewInput = { memberId: memberId, viewRefId: targetId, viewGroup: ViewGroup.MEMBER }
+      const newView = await this.viewService.recordView(viewInput);
+      // increase memberView
+      if (newView) {
+        await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
+        targetMember.memberViews++;
+      }
+    }
+    
+    return targetMember;
   }
 
 

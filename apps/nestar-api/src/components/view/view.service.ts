@@ -10,7 +10,11 @@ export class ViewService {
     constructor(@InjectModel("View") private readonly viewModel: Model<View>){}
 
     public async recordView(input: ViewInput): Promise<View |  null>{
-        return null;
+        const viewExist = await this.checkViewExistence(input);
+        if(!viewExist){
+            console.log("- New View Inserted - ");
+            return await this.viewModel.create(input);
+        } else return null;
     }
 
     private async checkViewExistence(input: ViewInput): Promise<View>{
