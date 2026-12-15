@@ -7,7 +7,7 @@ import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { AuthService } from '../auth/auth.service';
 import { MemberUpdate } from '../../libs/dto/member/member..update';
-import { T } from '../../libs/types/common';
+import { StatisticModifier, T } from '../../libs/types/common';
 import { ViewService } from '../view/view.service';
 import { ViewGroup } from '../../libs/enums/view.enum';
 
@@ -99,60 +99,74 @@ export class MemberService {
   }
 
   public async getAgents(memberId: ObjectId, input: AgentsInquiry): Promise<Members> {
-    const {text} = input.search;
-    const match: T= {memberType: MemberType.AGENT, memberStatus: MemberStatus.ACTIVE};
-    const sort: T = {[input?.sort ?? "createdat"]: input?.direction ?? Direction.DESC};
+    const { text } = input.search;
+    const match: T = { memberType: MemberType.AGENT, memberStatus: MemberStatus.ACTIVE };
+    const sort: T = { [input?.sort ?? "createdat"]: input?.direction ?? Direction.DESC };
 
-    if(text) match.memberNick = {$regex: new RegExp(text, "i")}
+    if (text) match.memberNick = { $regex: new RegExp(text, "i") }
     console.log("match:", match);
 
     const result = await this.memberModel.aggregate([
-      {$match: match},
-      {$sort: sort},
+      { $match: match },
+      { $sort: sort },
       {
         $facet: {
-          list: [{$skip: (input.page-1)*input.limit}, {$limit: input.limit}],
-          metaCounter: [{$count: "total"}],
+          list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
+          metaCounter: [{ $count: "total" }],
         }
       }
     ]).exec();
-   
-    if(!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+    if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
     return result[0];
 
   }
 
 
-   public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
-    const {memberStatus, memberType, text} = input.search;
-    const match: T= {};
-    const sort: T = {[input?.sort ?? "createdat"]: input?.direction ?? Direction.DESC};
+  public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
+    const { memberStatus, memberType, text } = input.search;
+    const match: T = {};
+    const sort: T = { [input?.sort ?? "createdat"]: input?.direction ?? Direction.DESC };
 
-    if(memberStatus) match.MemberStatus = memberStatus;
-     if(memberType) match.MemberType = memberType;
-    if(text) match.memberNick = {$regex: new RegExp(text, "i")}
+    if (memberStatus) match.MemberStatus = memberStatus;
+    if (memberType) match.MemberType = memberType;
+    if (text) match.memberNick = { $regex: new RegExp(text, "i") }
     console.log("match:", match);
 
     const result = await this.memberModel.aggregate([
-      {$match: match},
-      {$sort: sort},
+      { $match: match },
+      { $sort: sort },
       {
         $facet: {
-          list: [{$skip: (input.page-1)*input.limit}, {$limit: input.limit}],
-          metaCounter: [{$count: "total"}],
+          list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
+          metaCounter: [{ $count: "total" }],
         }
       }
     ]).exec();
-   
-    if(!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+    if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
     return result[0];
 
   }
 
   public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
-    const result: Member = await this.memberModel.findOneAndUpdate({_id: input._id}, input, {new: true}).exec();
-    if(!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+    const result: Member = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
+    if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
     return result;
+  }
+
+  public async memberStatsEditor(input: StatisticModifier): Promise<Member> {
+    console.log("memberStatsEditor executed! ")
+    const { _id, targetKey, modifier } = input;
+    return await this.memberModel.findOneAndUpdate(
+      _id,
+      {
+        $inc: { [targetKey]: modifier }
+      },
+      { new: true }
+    ).exec();
+
+
   }
 
 
