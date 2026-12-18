@@ -5,7 +5,7 @@ import { UseGuards } from '@nestjs/common';
 import { Properties, Property } from '../../libs/dto/property/property';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MemberType } from '../../libs/enums/member.enum';
-import { PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
+import { AgentPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { ObjectId } from 'mongoose';
 import { shapeIntoMongoObjectId } from '../../libs/config';
@@ -63,5 +63,18 @@ export class PropertyResolver {
     return await this.propertyService.getProperties(memberId, input);
 
   }
+
+  @Roles(MemberType.AGENT)
+  @UseGuards(RolesGuard)
+  @Query((returns)=> Properties)
+  public async getAgentProperties(
+    @Args("input") input: AgentPropertiesInquiry,
+    @AuthMember ("_id") memberId: ObjectId,
+  ): Promise<Properties>{
+    console.log("Query: getAgentProperties");
+    return await this.propertyService.getAgentProperties(memberId, input);
+  }
+
+
 }
 
