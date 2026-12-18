@@ -5,7 +5,7 @@ import { UseGuards } from '@nestjs/common';
 import { Properties, Property } from '../../libs/dto/property/property';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MemberType } from '../../libs/enums/member.enum';
-import { AgentPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
+import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { ObjectId } from 'mongoose';
 import { shapeIntoMongoObjectId } from '../../libs/config';
@@ -73,6 +73,19 @@ export class PropertyResolver {
   ): Promise<Properties>{
     console.log("Query: getAgentProperties");
     return await this.propertyService.getAgentProperties(memberId, input);
+  }
+
+
+  /* ADMIN API's */
+  @Roles(MemberType.ADMIN)
+  @UseGuards(RolesGuard)
+  @Query((returns)=> Properties)
+  public async getAllPropertiesByAdmin(
+    @Args("input") input: AllPropertiesInquiry,
+    @AuthMember("_id") memberId: ObjectId
+  ): Promise<Properties>{
+    console.log("AllPropertiesByAdmin:", );
+    return await this.propertyService.getAllPropertiesByAdmin(input);
   }
 
 
