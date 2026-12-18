@@ -1,13 +1,17 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
 import { PropertyService } from './property.service';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UseGuards } from '@nestjs/common';
-import { Property } from '../../libs/dto/property/property';
+import { Properties, Property } from '../../libs/dto/property/property';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MemberType } from '../../libs/enums/member.enum';
-import { PropertyInput } from '../../libs/dto/property/propertyInput';
+import { PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { ObjectId } from 'mongoose';
+import { shapeIntoMongoObjectId } from '../../libs/config';
+import { WithoutGuard } from '../auth/guards/without.guard';
+import { Prop } from '@nestjs/mongoose';
+import { PropertyUpdate } from '../../libs/dto/property/propertyUpdate';
 
 @Resolver()
 export class PropertyResolver {
@@ -25,5 +29,39 @@ export class PropertyResolver {
     return this.propertyService.createProperty(input);
   }
 
+  @UseGuards(WithoutGuard)
+  @Query((returns) => Property)
+  public async getProperty(
+    @Args("propertyId") input: string,
+    @AuthMember("_id") memberId: ObjectId
+  ): Promise<Property>{
+    console.log("Query: getProperty");
+    const propertyId = shapeIntoMongoObjectId(input);
+    return await this.propertyService.getProperty(memberId, propertyId);
+
+  }
+
+  @Roles(MemberType.AGENT)
+  @UseGuards(RolesGuard)
+  @Mutation((returns)=> Property)
+  public async updateProperty(
+    @Args("input") input: PropertyUpdate,
+    @AuthMember ("_id") memberId: ObjectId,
+  ): Promise<Property>{
+    console.log("Mutation: UpdateProperty");
+    input._id = shapeIntoMongoObjectId(input._id);
+    return await this.propertyService.updateProperty(memberId, input);
+  }
+
+  @UseGuards(WithoutGuard)
+  @Query((returns)=> Properties)
+  public async getProperties(
+    @Args("input") input: PropertiesInquiry,
+    @AuthMember("_id") memberId: ObjectId,
+  ): Promise<Properties>{
+    console.log("Query: getProperties");
+    return await this.propertyService.getProperties(memberId, input);
+
+  }
 }
 
