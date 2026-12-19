@@ -2,17 +2,17 @@ import { Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query} from '@nestjs/graphql';
 import type { ObjectId } from 'mongoose';
-import { shapeIntoMongoObjectId } from '../../libs/config.js';
-import { AllBoardArticlesInquiry, BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
-import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
-import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
-import { AuthMember } from '../auth/decorators/authMember.decorator.js';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import { WithoutGuard } from '../auth/guards/without.guard.js';
-import { BoardArticleService } from './board-article.service.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { MemberType } from '../../libs/enums/member.enum.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { shapeIntoMongoObjectId } from '../../libs/config';
+import { AllBoardArticlesInquiry, BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input';
+import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article';
+import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { WithoutGuard } from '../auth/guards/without.guard';
+import { BoardArticleService } from './board-article.service';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { MemberType } from '../../libs/enums/member.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Resolver()
 export class BoardArticleResolver {
