@@ -1,7 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import type { ObjectId } from 'mongoose';
-import { MeLiked } from '../like/like.js';
-import { Member, TotalCounter } from '../member/member.js';
+import { MeLiked } from '../like/like';
+import { Member, TotalCounter } from '../member/member';
 
 @ObjectType()
 export class MeFollowed {

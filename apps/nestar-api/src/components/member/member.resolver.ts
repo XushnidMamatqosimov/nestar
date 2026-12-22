@@ -83,7 +83,7 @@ export class MemberResolver {
   ): Promise<Member>{
     console.log("Mutation: likeTargetMember");
     const likeRefId = shapeIntoMongoObjectId(input);
-    return await this.likeTargetMember(memberId, likeRefId);
+    return await this.memberService.likeTargetMember(memberId, likeRefId);
 
   }
 
