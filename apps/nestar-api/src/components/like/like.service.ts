@@ -7,6 +7,7 @@ import { Model } from 'mongoose';
 import { LikeInput } from '../../libs/dto/like/like.input';
 import { Message } from '../../libs/enums/common.enum';
 import { T } from '../../libs/types/common';
+import { Like, MeLiked } from '../../libs/dto/like/like';
 
 @Injectable()
 export class LikeService {
@@ -32,5 +33,11 @@ export class LikeService {
 		}
 		console.log(`- Like modifier ${modifier} -`);
 		return modifier;
+	}
+
+    public async checkLikeExistence(input: LikeInput): Promise<MeLiked[]> {
+		const { memberId, likeRefId } = input;
+		const result = await this.likeModel.findOne({ memberId: memberId, likeRefId: likeRefId }).exec();
+		return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : [];
 	}
 }
