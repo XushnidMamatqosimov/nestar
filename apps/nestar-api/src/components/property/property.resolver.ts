@@ -109,6 +109,7 @@ export class PropertyResolver {
     @Args("input") input: PropertyUpdate
   ): Promise<Property>{
     console.log("updatePropertyByAdmin:", );
+    input._id = shapeIntoMongoObjectId(input._id);
     return await this.propertyService.updatePropertyByAdmin(input);
   }
 

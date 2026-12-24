@@ -237,7 +237,7 @@ export class AllPropertiesInquiry{
     @Field(()=> Int)
     page: number;
 
-     @IsNotEmpty()
+    @IsNotEmpty()
     @Min(1)
     @Field(()=> Int)
     limit: number;

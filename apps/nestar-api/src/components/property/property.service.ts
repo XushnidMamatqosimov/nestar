@@ -4,7 +4,6 @@ import { Direction, Message } from '../../libs/enums/common.enum';
 import { Model, ObjectId } from 'mongoose';
 import { Properties, Property } from '../../libs/dto/property/property';
 import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
-import { PropertyModule } from './property.module';
 import { MemberService } from '../member/member.service';
 import { PropertyStatus } from '../../libs/enums/property.enum';
 import { StatisticModifier, T } from '../../libs/types/common';
@@ -12,7 +11,6 @@ import { ViewGroup } from '../../libs/enums/view.enum';
 import { ViewService } from '../view/view.service';
 import { PropertyUpdate } from '../../libs/dto/property/propertyUpdate';
 import moment from "moment";
-import { lookup } from 'dns';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { LikeInput } from '../../libs/dto/like/like.input';
 import { LikeGroup } from '../../libs/enums/like.enum';
@@ -224,8 +222,6 @@ export class PropertyService {
 		return result;
 	}
 
-  
-
   public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {
     const { propertyStatus, propertyLocationList } = input.search;
     const match: T = {};
@@ -255,7 +251,6 @@ export class PropertyService {
 
   }
 
-
   public async updatePropertyByAdmin(input: PropertyUpdate): Promise<Property> {
     let { propertyStatus, soldAt, deletedAt } = input;
     const search: T = {
@@ -263,8 +258,8 @@ export class PropertyService {
       propertyStatus: PropertyStatus.ACTIVE,
     }
 
-    if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
-    else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
+    if (propertyStatus === PropertyStatus.SOLD) input.soldAt = new Date();
+    else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = new Date();
 
     const result = await this.propertyModel.findOneAndUpdate(search, input, {
       new: true,
