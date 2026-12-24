@@ -119,7 +119,8 @@ export class PropertyResolver {
   public async removePropertyByAdmin(
     @Args("propertyId") input: string
   ): Promise<Property>{
-    return await this.propertyService.remvoePropertyByAdmin(input);
+    const propertyId = shapeIntoMongoObjectId(input);
+    return await this.propertyService.remvoePropertyByAdmin(propertyId);
   }
 
 
