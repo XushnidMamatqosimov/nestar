@@ -14,11 +14,13 @@ import { LikeService } from '../like/like.service';
 import { LikeInput } from '../../libs/dto/like/like.input';
 import { LikeGroup } from '../../libs/enums/like.enum';
 import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow';
+import { lookup } from 'dns';
+import { lookupAuthMemberLiked } from '../../libs/config';
 
 @Injectable()
 export class MemberService {
   constructor(@InjectModel("Member") private readonly memberModel: Model<Member>,
-  @InjectModel('Follow') private readonly followModel: Model<Follower | Following>,
+    @InjectModel('Follow') private readonly followModel: Model<Follower | Following>,
     private authService: AuthService,
     private viewService: ViewService,
     private likeService: LikeService,
@@ -83,7 +85,7 @@ export class MemberService {
         $in: [MemberStatus.ACTIVE, MemberStatus.BLOCK],
       },
     };
-    
+
     const targetMember = await this.memberModel.findOne(search).lean<Member>().exec();
     if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
@@ -100,19 +102,19 @@ export class MemberService {
 
       // meLiked
       const likeInput = { memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
-			targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
-		
+      targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
       // meFollowed
-			targetMember.meFollowed = await this.checkSubscription(memberId, targetId);
+      targetMember.meFollowed = await this.checkSubscription(memberId, targetId);
     }
 
     return targetMember;
   }
 
   private async checkSubscription(followerId: ObjectId, followingId: ObjectId): Promise<MeFollowed[]> {
-		const result = await this.followModel.findOne({ followingId: followingId, followerId: followerId }).exec();
-		return result ? [{ followerId: followerId, followingId: followingId, myFollowing: true }] : [];
-	}
+    const result = await this.followModel.findOne({ followingId: followingId, followerId: followerId }).exec();
+    return result ? [{ followerId: followerId, followingId: followingId, myFollowing: true }] : [];
+  }
 
   public async getAgents(memberId: ObjectId, input: AgentsInquiry): Promise<Members> {
     const { text } = input.search;
@@ -121,13 +123,20 @@ export class MemberService {
 
     if (text) match.memberNick = { $regex: new RegExp(text, "i") }
     console.log("match:", match);
+    console.log("match:", match);
+console.log("getAgents viewer:", memberId, memberId?.constructor?.name);
 
     const result = await this.memberModel.aggregate([
       { $match: match },
       { $sort: sort },
       {
         $facet: {
-          list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
+          list:
+            [
+              { $skip: (input.page - 1) * input.limit },
+              { $limit: input.limit },
+              lookupAuthMemberLiked(memberId),
+            ],
           metaCounter: [{ $count: "total" }],
         }
       }
@@ -139,25 +148,25 @@ export class MemberService {
   }
 
   public async likeTargetMember(memberId: ObjectId, likeRefId: ObjectId): Promise<Member> {
-		const target = await this.memberModel.findOne({ _id: likeRefId, memberStatus: MemberStatus.ACTIVE }).exec();
-		if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+    const target = await this.memberModel.findOne({ _id: likeRefId, memberStatus: MemberStatus.ACTIVE }).exec();
+    if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-		const input: LikeInput = {
-			memberId: memberId,
-			likeRefId: likeRefId,
-			likeGroup: LikeGroup.MEMBER,
-		};
+    const input: LikeInput = {
+      memberId: memberId,
+      likeRefId: likeRefId,
+      likeGroup: LikeGroup.MEMBER,
+    };
 
-		//LIKE TOGGLE via Like module
-		const modifier: number = await this.likeService.toggleLike(input);
-		const result = await this.memberStatsEditor({ _id: likeRefId, targetKey: 'memberLikes', modifier: modifier });
+    //LIKE TOGGLE via Like module
+    const modifier: number = await this.likeService.toggleLike(input);
+    const result = await this.memberStatsEditor({ _id: likeRefId, targetKey: 'memberLikes', modifier: modifier });
 
-		if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
-		return result;
-	}
+    if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+    return result;
+  }
 
 
-   /* Admin */
+  /* Admin */
 
   public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
     const { memberStatus, memberType, text } = input.search;
