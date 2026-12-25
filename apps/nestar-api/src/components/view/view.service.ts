@@ -43,14 +43,14 @@ export class ViewService {
               as: "visitedProperty",
             },
           },
-          { $unwind: "$favoriteProperty" },
+          { $unwind: "$visitedProperty" },
           {
             $facet: {
               list: [
                 {$skip: (page-1)*limit}, 
                 {$limit: limit},
                 lookupVisit,
-                { $unwind: "$favoriteProperty.memberData" },
+                { $unwind: "$visitedProperty.memberData" },
               ],
               metaCounter: [{$count: 'total'}]
             }
