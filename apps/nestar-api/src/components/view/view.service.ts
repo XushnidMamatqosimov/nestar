@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { View } from '../../libs/dto/view/view';
 import { ViewInput } from '../../libs/dto/view/view.input';
 import { T } from '../../libs/types/common';
+import { OrdinaryInquiry } from '../../libs/dto/property/propertyInput';
+import { ViewGroup } from '../../libs/enums/view.enum';
+import { lookupVisit } from '../../libs/config';
+import { Properties } from '../../libs/dto/property/property';
 
 @Injectable()
 export class ViewService {
@@ -23,4 +27,40 @@ export class ViewService {
         return await this.viewModel.findOne(search).exec();
 
     }
+
+    public async getVisitedProperties(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+        const { page, limit } = input;
+        const match: T = { viewGroup: ViewGroup.PROPERTY, memberId: memberId };
+    
+        const data: T = await this.viewModel.aggregate([
+          { $match: match },
+          { $sort: { updatedAt: -1 } },
+          {
+            $lookup: {
+              from: "properties",
+              localField: "viewRefId",
+              foreignField: "_id",
+              as: "visitedProperty",
+            },
+          },
+          { $unwind: "$favoriteProperty" },
+          {
+            $facet: {
+              list: [
+                {$skip: (page-1)*limit}, 
+                {$limit: limit},
+                lookupVisit,
+                { $unwind: "$favoriteProperty.memberData" },
+              ],
+              metaCounter: [{$count: 'total'}]
+            }
+          }
+        ]).exec()
+    
+    
+        const result: Properties = {list: [], metaCounter: data[0].metaCounter};
+        result.list = data[0].list.map((ele)=> ele.visitedProperty);
+        console.log(result)
+        return result;
+      }
 }
