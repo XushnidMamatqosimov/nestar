@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { Model, ObjectId } from 'mongoose';
 import { Properties, Property } from '../../libs/dto/property/property';
-import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
+import { AgentPropertiesInquiry, AllPropertiesInquiry, OrdinaryInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/propertyInput';
 import { MemberService } from '../member/member.service';
 import { PropertyStatus } from '../../libs/enums/property.enum';
 import { StatisticModifier, T } from '../../libs/types/common';
@@ -159,6 +159,10 @@ export class PropertyService {
         return { [ele]: true }
       });
     }
+  }
+
+  public async getFavorites(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties>{
+    return await this.likeService.getFavoriteProperties(memberId, input)
   }
 
 
