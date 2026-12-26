@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { NestarBathModule } from './../src/nestar-bath.module';
+import { NestarBathModule } from '../src/batch.module';
 
 describe('NestarBathController (e2e)', () => {
   let app: INestApplication;
