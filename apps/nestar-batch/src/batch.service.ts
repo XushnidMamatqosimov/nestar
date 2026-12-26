@@ -5,4 +5,17 @@ export class BatchService {
   getHello(): string {
     return 'Hello World From nestar-batch!';
   }
+
+  public async batchRollback(): Promise<void> { 
+    console.log("batchRollback");
+  }
+
+  public async batchProperties(): Promise<void> {
+    console.log("batchProperties");
+   }
+
+  public async batchAgents(): Promise<void> { 
+    console.log("batchAgents");
+  }
+
 }
