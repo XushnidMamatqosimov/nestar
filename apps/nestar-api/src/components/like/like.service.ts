@@ -73,9 +73,10 @@ export class LikeService {
     ]).exec()
 
 
+    console.log("DataRes: ", data[0]);
     const result: Properties = {list: [], metaCounter: data[0].metaCounter};
     result.list = data[0].list.map((ele)=> ele.favoriteProperty);
-    console.log(result)
+    //console.log(result)
     return result;
   }
 }

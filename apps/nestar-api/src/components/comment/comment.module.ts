@@ -10,21 +10,21 @@ import { PropertyModule } from '../property/property.module';
 import { BoardArticleModule } from '../board-article/board-article.module';
 
 @Module({
-   imports: [
-          MongooseModule.forFeature([
-              {
-                  name: "Comment",
-                  schema: CommentSchema
-              }
-          ]),
-          AuthModule,
-          ViewModule,
-          MemberModule,
-          PropertyModule,
-          BoardArticleModule,
-          
-      ],
+  imports: [
+    MongooseModule.forFeature([
+      {
+        name: "Comment",
+        schema: CommentSchema
+      }
+    ]),
+    AuthModule, // Guardlarni Resolverda ishlatganimiz u-n;
+    ViewModule, 
+    MemberModule,  // MemberModullar uchun xizmat qilish u-n;
+    PropertyModule, 
+    BoardArticleModule,
+
+  ],
   providers: [CommentResolver, CommentService],
   exports: [CommentService]
 })
-export class CommentModule {}
+export class CommentModule { }
