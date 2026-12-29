@@ -24,10 +24,10 @@ export class BatchService {
 
     await this.memberModel.updateMany(
       {
-        MemberStatus: MemberStatus.ACTIVE,
+        memberStatus: MemberStatus.ACTIVE,
         memberType: MemberType.AGENT,
       },
-      { propertyRank: 0 },
+      { memberRank: 0 },
     ).exec();
 
   }
